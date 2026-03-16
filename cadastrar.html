@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaisMadness - Cadastrar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(34,197,94,0.12),transparent_35%),linear-gradient(180deg,#020617_0%,#0f172a_100%)]"></div>
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 px-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900/90 p-6 text-center shadow-2xl">
+      <h2 class="text-2xl font-semibold">Entrar com Google</h2>
+      <p id="authGateMessage" class="mt-2 text-sm text-slate-300">Faça login para acessar o cadastro.</p>
+      <button id="authGateLoginBtn" class="mt-5 rounded-xl bg-sky-600 px-4 py-2.5 font-semibold text-white transition hover:bg-sky-500">Entrar agora</button>
+    </div>
+  </div>
+
+  <main id="appRoot" class="my-4 w-full space-y-5 px-3 pb-8 md:my-6 md:px-6 xl:px-8 2xl:px-12">
+    <section class="rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 p-4 shadow-2xl md:p-5">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <h1 class="text-2xl font-semibold leading-tight tracking-tight md:text-3xl"><a class="hover:text-emerald-200 transition" href="/index.html">TaisMadness</a></h1>
+        <nav class="flex flex-wrap gap-2">
+        <a class="rounded-lg bg-slate-700 px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-600" href="/index.html">Lista</a>
+        <a class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white" href="/cadastrar.html">Cadastrar anúncio</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-2xl backdrop-blur">
+      <h2 id="cadastroTitle" class="mb-1 text-lg font-semibold">Cadastrar anúncio</h2>
+      <p id="cadastroHint" class="mb-3 text-sm text-slate-400">Preencha os campos para criar um novo anúncio.</p>
+      <form id="cadastroForm" class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div class="flex flex-col gap-2 md:col-span-2">
+          <label class="text-sm text-slate-400" for="cadTitulo">Nome do anúncio (Coluna A)</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadTitulo" type="text" placeholder="Ex: Apartamento próximo ao shopping" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadValor">Valor *</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadValor" type="text" required inputmode="decimal" placeholder="Ex: R$ 1.500,00" />
+        </div>
+        <div class="flex flex-col gap-2 md:col-span-2">
+          <label class="text-sm text-slate-400" for="cadLink">Link do anúncio *</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadLink" type="url" required placeholder="https://..." />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadRefEndereco">Ref. do endereço (Coluna C)</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadRefEndereco" type="text" placeholder="Ex: Próximo ao shopping" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadMaps">Localização Maps (Coluna D)</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadMaps" type="url" placeholder="https://maps..." />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadGaragem">Garagem (Coluna G)</label>
+          <select class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 focus:border-emerald-500 focus:ring-4" id="cadGaragem">
+            <option value="">Não informado</option>
+            <option value="Sim">Sim</option>
+            <option value="Não">Não</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadQuartos">Quartos (Coluna H)</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadQuartos" type="number" min="0" step="1" placeholder="Ex: 2" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadNotaAndrew">Nota Andrew (Coluna J)</label>
+          <input class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadNotaAndrew" type="number" min="0" max="10" step="0.1" placeholder="0 a 10" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadVisitado">Visitado (Coluna K)</label>
+          <select class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 focus:border-emerald-500 focus:ring-4" id="cadVisitado">
+            <option value="não" selected>não</option>
+            <option value="sim">sim</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-slate-400" for="cadStatus">Status (Coluna O)</label>
+          <select class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 focus:border-emerald-500 focus:ring-4" id="cadStatus">
+            <option value="Interessado" selected>Interessado</option>
+            <option value="Visitado">Visitado</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-2 md:col-span-2">
+          <label class="text-sm text-slate-400" for="cadPositivo">Positivo (Coluna F)</label>
+          <textarea class="min-h-24 w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadPositivo" placeholder="Pontos positivos..."></textarea>
+        </div>
+        <div class="flex flex-col gap-2 md:col-span-2">
+          <label class="text-sm text-slate-400" for="cadNegativo">Negativo (Coluna E)</label>
+          <textarea class="min-h-24 w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadNegativo" placeholder="Pontos negativos..."></textarea>
+        </div>
+        <div class="flex flex-col gap-2 md:col-span-2">
+          <label class="text-sm text-slate-400" for="cadObservacoes">Observações (Coluna L)</label>
+          <textarea class="min-h-24 w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-slate-100 outline-none ring-emerald-500/30 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4" id="cadObservacoes" placeholder="Observações gerais..."></textarea>
+        </div>
+        <div class="flex items-end md:col-span-2 xl:col-span-3">
+          <button class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 font-semibold text-emerald-950 transition hover:bg-emerald-600 hover:text-white" id="cadSalvarBtn" type="submit">Cadastrar</button>
+        </div>
+      </form>
+      <p id="pageMessage" class="mt-4 text-sm text-slate-400"></p>
+    </section>
+  </main>
+
+  <script src="spreadsheets.js"></script>
+  <script src="app-utils.js"></script>
+  <script src="config-loader.js"></script>
+  <script src="cadastrar.js"></script>
+</body>
+</html>

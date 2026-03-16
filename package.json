@@ -1,0 +1,9 @@
+{
+  "name": "imovel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor Node para servir os assets do projeto",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
