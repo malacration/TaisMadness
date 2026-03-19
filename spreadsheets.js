@@ -80,11 +80,7 @@ class GoogleSpreadsheetsService {
   }
 
   isAccessTokenValid() {
-    if (this.accessToken && this.tokenExpiresAt > Date.now() + 60_000) return true;
-    if (this.accessToken) {
-      this.clearSession();
-    }
-    return false;
+    return Boolean(this.accessToken) && this.tokenExpiresAt > Date.now() + 30_000;
   }
 
   async getAccessToken({ interactive = false } = {}) {
@@ -133,7 +129,20 @@ class GoogleSpreadsheetsService {
   }
 
   hasPersistedSession() {
-    return this.isAccessTokenValid();
+    return Boolean(this.accessToken);
+  }
+
+  async restoreOrRefreshSession() {
+    if (this.isAccessTokenValid()) return true;
+    if (!this.accessToken) return false;
+
+    try {
+      await this.getAccessToken({ interactive: false });
+      return this.isAccessTokenValid();
+    } catch {
+      this.clearSession();
+      return false;
+    }
   }
 
   getSheetUrl(tabName = this.config.tabName) {

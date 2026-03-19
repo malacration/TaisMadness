@@ -320,6 +320,8 @@ let spreadsheetsService = null;
         const statusFromHeader = String(getValue(row, ['Status', 'Situação', 'Situacao'], '') ?? '').trim();
         const statusRaw = statusFromColumnO || statusFromHeader;
         const status = statusRaw && statusRaw !== '-' ? statusRaw : 'Interessado';
+        const checklistRaw = String(getColumnValue(row, 13, '') ?? '').trim();
+        const hasChecklist = checklistRaw && checklistRaw !== '-';
         const interesse = interestHeader ? getValue(row, [interestHeader], '') : '';
         const headerLinkValue = getValue(row, ['Link', 'URL', 'Anúncio', 'Anuncio'], '');
         const link = extractFirstUrl(headerLinkValue) || getColumnUrl(row, 1) || '-';
@@ -346,6 +348,7 @@ let spreadsheetsService = null;
           vagas,
           area,
           status,
+          hasChecklist,
           interesse,
           link,
           observacoes,
@@ -371,7 +374,10 @@ let spreadsheetsService = null;
 
       state.filteredRows = state.allRows.filter(row => {
         const matchesBusca = !busca || row.searchable.includes(busca);
-        const matchesStatus = !statusFiltro || normalizeText(row.status) === statusFiltro;
+        const rowStatus = normalizeText(row.status);
+        const matchesStatus = statusFiltro
+          ? rowStatus === statusFiltro
+          : rowStatus !== normalizeText('Cancelado');
         return matchesBusca && matchesStatus;
       });
 
@@ -430,6 +436,12 @@ let spreadsheetsService = null;
           : 'rounded-lg border border-amber-400/30 bg-amber-500/20 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/30 hover:text-white';
         const visitActionButton = `<a class="${visitActionButtonClass}" href="${visitActionTarget}">${visitActionLabel}</a>`;
         const editListingButton = `<a class="rounded-lg border border-sky-400/30 bg-sky-500/20 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/30 hover:text-white" href="${cadastroEditUrl}">Editar anúncio</a>`;
+        const isCanceled = normalizeText(item.status) === normalizeText('Cancelado');
+        const removeListingButtonClass = isCanceled
+          ? 'remove-listing-btn rounded-lg border border-emerald-400/30 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30 hover:text-white'
+          : 'remove-listing-btn rounded-lg border border-red-400/30 bg-red-500/20 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/30 hover:text-white';
+        const removeListingButtonLabel = isCanceled ? 'Restaurar' : 'Remover';
+        const removeListingButton = `<button class="${removeListingButtonClass}" type="button" data-row-number="${item.rowNumber}">${removeListingButtonLabel}</button>`;
         const editTitleButton = item.needsTitle
           ? `<button class="edit-title-btn rounded-lg border border-emerald-400/30 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30 hover:text-white" type="button" data-row-key="${escapeHtml(item.rowKey)}">Editar título</button>`
           : '';
@@ -458,6 +470,7 @@ let spreadsheetsService = null;
                 <div class="flex items-center gap-2">
                   ${visitActionButton}
                   ${editListingButton}
+                  ${removeListingButton}
                   ${editTitleButton}
                 </div>
               </div>
@@ -563,7 +576,7 @@ let spreadsheetsService = null;
 
       try {
         await spreadsheetsService.prepareAuth();
-        if (spreadsheetsService.hasPersistedSession()) {
+        if (await spreadsheetsService.restoreOrRefreshSession()) {
           state.writeAccessEnabled = true;
           setAppLocked(false);
           await loadSheet();
@@ -640,6 +653,51 @@ let spreadsheetsService = null;
       }
     }
 
+    async function softDeleteListing(rowNumber) {
+      const rowNumberInt = Number(rowNumber);
+      if (!Number.isInteger(rowNumberInt) || rowNumberInt < 2) return;
+      const item = state.allRows.find(row => row.rowNumber === rowNumberInt);
+      if (!item) return;
+
+      const isCanceled = normalizeText(item.status) === normalizeText('Cancelado');
+      const targetStatus = isCanceled
+        ? (item.hasChecklist ? 'Visitado' : 'Interessado')
+        : 'Cancelado';
+      const actionLabel = isCanceled ? 'restaurar' : 'remover';
+      const confirmed = window.confirm(`Tem certeza que deseja ${actionLabel} o anúncio "${item.titulo}"?`);
+      if (!confirmed) return;
+
+      try {
+        setMessage(isCanceled ? 'Restaurando anúncio...' : 'Removendo anúncio...', 'muted');
+
+        if (!state.writeAccessEnabled) {
+          const connected = await connectGoogleForWrite(false);
+          if (!connected) {
+            throw new Error('Conexão com Google não autorizada.');
+          }
+        }
+
+        await spreadsheetsService.updateSheetCells({
+          rowNumber: rowNumberInt,
+          interactive: true,
+          cells: [{ columnIndex: 14, value: targetStatus }]
+        });
+
+        state.allRows = state.allRows.map(row => (
+          row.rowNumber === rowNumberInt ? { ...row, status: targetStatus } : row
+        ));
+        applyFilters();
+        if (isCanceled) {
+          setMessage(`Anúncio restaurado com status "${targetStatus}".`, 'muted');
+        } else {
+          setMessage('Anúncio removido com sucesso.', 'muted');
+        }
+      } catch (error) {
+        console.error(error);
+        setMessage(error.message, 'error');
+      }
+    }
+
     async function submitCadastro(event) {
       event.preventDefault();
 
@@ -701,6 +759,12 @@ let spreadsheetsService = null;
       }
     });
     els.lista.addEventListener('click', event => {
+      const removeButton = event.target.closest('.remove-listing-btn');
+      if (removeButton) {
+        softDeleteListing(removeButton.dataset.rowNumber);
+        return;
+      }
+
       const button = event.target.closest('.edit-title-btn');
       if (!button) return;
       editMissingTitle(button.dataset.rowKey);

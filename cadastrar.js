@@ -237,7 +237,7 @@ async function initAuthFlow() {
 
   try {
     await spreadsheetsService.prepareAuth();
-    if (spreadsheetsService.hasPersistedSession()) {
+    if (await spreadsheetsService.restoreOrRefreshSession()) {
       writeAccessEnabled = true;
       setAppLocked(false);
       return;
